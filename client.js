@@ -589,27 +589,20 @@ window.__ModuleLoader__.load({
 
     // ── glyphs ──────────────────────────────────────────────────────────────
 
-    /** Plugin mark: two remote-sync arcs. */
+    /** Plugin mark: a storage bucket (used by the tab, guide card, sidebar entry and settings icon). */
     function Glyph({ size = 16 }) {
       return h('svg', {
         width: size, height: size, viewBox: '0 0 36 36', fill: 'none', 'aria-hidden': true,
       },
         h('path', {
-          d: 'M9 14.5a10 10 0 0 1 16.8-5.3', stroke: 'currentColor', 'stroke-width': 2.8,
-          'stroke-linecap': 'round',
+          d: 'M12.5 11V9.4a5.5 5.5 0 0 1 11 0V11',
+          stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round',
         }),
         h('path', {
-          d: 'M27 8v5h-5', stroke: 'currentColor', 'stroke-width': 2.8,
-          'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+          d: 'M7.6 12.3h20.8l-2.1 14.6a3.3 3.3 0 0 1-3.3 2.8h-10a3.3 3.3 0 0 1-3.3-2.8L7.6 12.3Z',
+          fill: 'currentColor', opacity: 0.88,
         }),
-        h('path', {
-          d: 'M27 21.5a10 10 0 0 1-16.8 5.3', stroke: 'currentColor', 'stroke-width': 2.8,
-          'stroke-linecap': 'round',
-        }),
-        h('path', {
-          d: 'M9 28v-5h5', stroke: 'currentColor', 'stroke-width': 2.8,
-          'stroke-linecap': 'round', 'stroke-linejoin': 'round',
-        }),
+        h('ellipse', { cx: 18, cy: 12.3, rx: 10.4, ry: 2.2, fill: 'currentColor' }),
       )
     }
 
@@ -2696,6 +2689,12 @@ window.__ModuleLoader__.load({
           locale: NS,
           label: () => t('settingsNav'),
         }, RcloneSettingsPage)), 'rclone: settings section')
+
+        ctx.effect(() => ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
+          name: 'settings.section.icon',
+          id: 'rclone',
+          order: 70,
+        }, PanelIcon)), 'rclone: settings icon')
       },
     }
   },
