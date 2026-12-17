@@ -1,53 +1,88 @@
 # rclone 存储 · @dyapple/dsh-rclone
 
-把 rclone Web GUI 的 **Explorer**（包含「直输路径」和「收藏夹」）迁移成 DSH 插件：
+把 rclone Web GUI 的 **Explorer** 迁移成 DSH 插件，并补齐日常文件管理与挂载：
 
-- 右侧栏「开始」页多一张 **rclone 存储** 卡片，点开是一个可多开的标签页；
-- 左侧栏同名入口打开**主面板**（宽屏列表）；
-- 宿主进程直接调用本机 `rclone` CLI（`listremotes` / `lsjson` / `about`），不再启动 `rclone gui` 的 Web 服务，也不占额外端口；
+- 右侧栏「开始」页的 **rclone 存储** 卡片打开标签页；
+- 左侧栏同名入口打开**主面板**：沿用 rclone-gui Explorer 的版式 —— 左侧是收藏夹 + 远程入口，右侧是浏览区；
+- 宿主直接调用本机 `rclone` CLI（`listremotes` / `lsjson` / `about` / `copy` 等），不启动独立 Web 服务，也不占额外端口；
 - 页面是原生 React，主题、字号跟随 DSH。
-
 
 ## 功能
 
-### 首页：收藏夹 + 远程列表
+### 首页与主面板
 
-打开标签页/主面板先看到当前 rclone 配置里的全部远程（名称、类型、描述；不含任何密钥），以及已收藏的目录。点远程进入它的根目录，点收藏直接跳到对应路径。
+- 标签页首页列出收藏夹和 rclone 配置里的全部远程（名称、类型、描述；不返回密钥）；
+- 主面板左侧常驻收藏夹 + 远程列表，点击即在右侧打开；右侧顶栏保留品牌/面包屑、「路径」直输、↑、「收藏」、刷新；
+- **「路径」按钮**接受 `bucket/folder` 或 `remote:bucket/folder`：根目录不能列出时（受限 S3 / Ceph 凭证只能访问 bucket/prefix）仍可直接跳到有权限的目录；错误页也会内联一个预填 `remote:path` 的输入框；
+- **收藏夹**星标收藏当前目录，首页/主面板左侧点击即可再进入；保存在宿主 `<DSH_HOME>/rclone/ui-state.json`，与浏览器无关；
+- **持久化位置**：侧边栏标签页的当前远程/路径写入 `sidebar`，主面板的写入 `last`；切换会话、关闭重开标签页或重启 DSH 后都会恢复；
+- 列表只列直属项，文件夹在前；可按名称 / 大小 / 修改时间排序、筛选当前目录；`Esc` / `Backspace` 或 ↑ 返回上一级；刷新时保留旧列表；后端支持 `rclone about` 时显示配额。
 
-### Explorer
+### 文件与文件夹操作（Explorer 内的勾选操作栏）
 
-- **路径按钮（直输路径）**：输入 `bucket/folder` 或 `remote:bucket/folder` 回车直达。即使根目录不能列出（典型场景：受限 S3 / Ceph 凭证只能访问 bucket/prefix），顶栏仍保留路径按钮、面包屑和收藏按钮，可以直接跳到有权限的目录；
-- **收藏夹**：星标收藏当前目录，首页「收藏夹」里点击即可再次进入，悬停出现 `×` 移除；收藏保存在宿主的 `<DSH_HOME>/rclone/ui-state.json`，换浏览器、重启宿主都还在；
-- **列表**：只列当前目录直属项，文件夹在前；可按名称 / 大小 / 修改时间点表头排序，支持筛选当前目录；点文件夹下钻，顶栏 **↑** 或 `Esc` / `Backspace` 返回上一级；刷新时保留旧列表；
-- **错误恢复**：根目录或路径列不出来时，错误页会直接给出预填当前 `remote:path` 的输入框（自动聚焦）和「返回首页」按钮，顶栏的路径 / 收藏 / 刷新也仍在；
-- **配额**：后端支持 `rclone about` 时在工具栏显示已用 / 总计进度条（S3 等不支持的远程不显示，不阻塞列表）；
-- **主面板**：标签页右上角「在主面板打开」打开主面板并跳到当前远程/路径；主面板默认回到上次访问的位置（`ui-state.json` 的 `last`）。
+勾选一项或多项（表头可全选）后出现操作栏：
 
-### 只读边界
+| 操作 | 说明 |
+|---|---|
+| 上传 | 可多选本地文件，逐个流式写入当前目录（`rclone rcat`）；上传中按钮禁用 |
+| 新建文件夹 | 弹窗输入名称（`rclone mkdir`） |
+| 下载 | 只对文件生效，文件夹不能直接下载（`rclone cat` 流式下载，走浏览器下载） |
+| 复制 / 移动 | 弹窗选择目标远程与目标目录（保持原 basename）；目录用 `copy`/`move`，文件用 `copyto`/`moveto`，移动目录带 `--delete-empty-src-dirs` |
+| 重命名 | 只选中一项时可用，在当前父目录内改名（`rclone moveto`） |
+| 删除 | 二次确认后删除；文件 `deletefile`，文件夹 `purge`（不可恢复） |
 
-这一版只迁移 **浏览** 这一半：
+### 挂载
 
-- 不上传、不下载、不删除、不重命名、不复制/移动；
-- 不包含远程配置编辑、Mounts、Serves、Transfers、Settings 页面；
-- 不支持本地磁盘浏览（原 rclone GUI 的 Local 分区）；需要本地目录请用 DSH 的「文件」标签页或 `dsh-duw`。
+- Explorer 操作栏的 **挂载** 打开挂载对话框：列出当前活动挂载，可卸载；可填写远程、远程目录、本地挂载点（绝对路径或 `~/…`），可选只读；
+- 宿主以 `rclone mount <remote>:<path> <mountPoint> --vfs-cache-mode writes [--read-only]` 启动子进程；挂载点不存在会自动创建，要求为空目录；
+- 挂载随 DSH 宿主运行，**重启 DSH 后需要重新挂载**（对话框中也有说明）；
+- 卸载前会先确认；卸载时先尝试 `fusermount3 -u` / `fusermount -u` / `umount` 让 rclone 优雅退出并刷新 VFS 缓存，若进程仍未退出再终止它并强制卸载。
 
-Agent 仍然可以用 Bash 工具直接跑完整的 `rclone` 命令做写操作。
+### DSH 设置 → rclone 配置
+
+在设置对话框新开一个 **rclone 配置** 标签页：
+
+- 显示 rclone 配置文件路径、可执行文件、插件数据目录；
+- 列出 rclone 配置里的远程：新建、编辑、删除；
+- 新建远程可选择后端类型（来自 `rclone config providers`），展示该后端非高级选项及帮助；也可以追加自定义字段；
+- 编辑远程时只提交改动过的字段（`rclone config update`），避免无谓改写敏感字段；清空字段会写为空值；
+- 保存/删除后 Explorer 会通过事件自动刷新远程列表；
+- 需要交互式 OAuth 登录的后端会提示改用终端 `rclone config`；
+- 数据库里的密钥值会出现在编辑表单中；页面只在已登录的 DSH 设置里展示。
+
+### Serve / 本地浏览
+
+未实现：Serve、本地磁盘（Local）浏览、原 rclone Web GUI 的 Dashboard / Transfers / 旧版 Settings 页面未迁移。
+
+## Agent 工具
+
+页面与工具调用同一组宿主函数：
+
+| 工具 | 参数 | 说明 |
+|---|---|---|
+| `rclone_remotes` | 无 | 列出远程（name/type/description/source，无密钥） |
+| `rclone_list` | `remote`、`path?`、`limit?` | 列直属项，文件夹在前 |
+| `rclone_mkdir` | `remote`、`path` | 新建文件夹 |
+| `rclone_delete` | `remote`、`path`、`isDir?` | 删除文件或文件夹树（不可恢复） |
+| `rclone_rename` | `remote`、`path`、`newName` | 同目录内改名 |
+| `rclone_transfer` | `action`（copy/move）、`srcRemote`、`items`（`{path,isDir}` 数组）、`dstRemote`、`dstPath` | 复制/移动，保留 basename |
+| `rclone_mounts` | 无 | 列出当前 DSH 宿主的活动挂载 |
+| `rclone_mount` | `remote`、`path?`、`mountPoint`、`readOnly?` | 挂载到本地空目录 |
+| `rclone_unmount` | `mountPoint` | 卸载 |
 
 ## 安装
 
-发布后可以从 GitHub tag 安装：
-
 ```
-github:dengnianchen/dsh-rclone#v0.1.0-alpha.1
+github:dengnianchen/dsh-rclone#v0.1.0-alpha.2
 ```
 
-或者让 Agent：
+或让 Agent：
 
 ```text
-plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.0-alpha.1
+plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.0-alpha.2
 ```
 
-要求：DSH `0.2.2-rc.3` 或兼容版本，Node ≥ 20，本机有可用的 `rclone`（默认从 PATH 查找 `rclone`，也可在配置里改 `rclonePath`）。
+要求：DSH `0.2.2-rc.3` 或兼容版本，Node ≥ 20，本机有可用的 `rclone`（默认从 PATH 查找 `rclone`）；Mount 需要系统有 FUSE（Linux）或等价的 rclone mount 支持。
 
 ## 配置
 
@@ -57,46 +92,23 @@ plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.
 |---|---|---|
 | `dataDir` | `<DSH_HOME>/rclone` | 收藏夹与最近访问位置的持久化目录 |
 | `rclonePath` | `rclone` | rclone 可执行文件名或绝对路径 |
-| `timeoutMs` | `60000` | 单次 rclone 命令超时毫秒数，1000–600000 |
+| `timeoutMs` | `60000` | 列举/配额等单次 rclone 命令超时毫秒数，1000–600000 |
+| `transferTimeoutMs` | `600000` | 上传、下载、复制、移动、删除、挂载启动的超时毫秒数，10000–3600000 |
 | `maxOutputBytes` | `33554432` | 单次命令保留的 stdout 上限（字节） |
 
-```yaml
-- id: rclone
-  name: "@dyapple/dsh-rclone"
-  config:
-    rclonePath: /usr/bin/rclone
-    timeoutMs: 120000
-```
+## 状态与持久化
 
-## Agent 工具
-
-工具和页面调用的是宿主里的同一组函数：
-
-| 工具 | 参数 | 返回 |
-|---|---|---|
-| `rclone_remotes` | 无 | `remotes[]`：`name`、`type`、`description`、`source`，从不含密钥 |
-| `rclone_list` | `remote`（必填）、`path`（可选，默认根目录）、`limit`（1–1000，默认 200） | `remote`、`path`、`count`、`returned`、`truncated`、`items[]`（`name`/`path`/`isDir`/`size`/`modTime`，文件夹在前） |
-
-典型用法：`rclone_remotes` 看有哪些远程 → `rclone_list` 用受限凭证也能列出的 `bucket/prefix` 路径直接列目录；根目录报错时 `rclone_list` 会返回 rclone 的错误摘要，换 `path` 重试即可。
-
-## 与 rclone GUI 的对应关系
-
-| rclone GUI（rclone-web 1.2.x） | 本插件 |
-|---|---|
-| 独立 `rclone gui` 进程 + 两个随机端口 + 登录页 | 无额外进程/端口，走 DSH 同源路由 `/dsh-rclone/*` 与登录态 |
-| 左侧 LOCAL / REMOTES 列表 | 首页「收藏夹 + 远程列表」 |
-| Explorer 面包屑、逐层点击 | 面包屑 + **路径按钮直输**（`bucket/folder` 或 `remote:bucket/folder`） |
-| 收藏夹（localStorage，随端口 origin 丢失） | 收藏夹持久化在宿主 `ui-state.json`，与浏览器无关 |
-| 上传 / 新建目录 / 下载 / 重命名 / 删除 / 复制移动 | 未迁移（当前只读） |
-| Remotes 配置、Dashboard、Mounts、Serves、Transfers、Settings | 未迁移；继续用 `rclone config`、`rclone mount` 等 CLI |
+- `<DSH_HOME>/rclone/ui-state.json`：`favorites`、`last`（主面板）、`sidebar`（侧边栏标签页）；
+- 挂载只在宿主内存里；宿主重启后子进程结束，挂载消失；
+- 上传是请求体流式转发给 `rclone rcat`，没有额外的临时文件；下载是 `rclone cat` 流式响应。
 
 ## 开发
 
 源码直接可运行，无构建步骤：
 
 ```
-index.js        宿主：rclone CLI 调用、收藏夹/最近位置持久化、路由、工具
-client.js       客户端：右侧栏标签页 + 主面板
+index.js        宿主：rclone CLI、文件操作、挂载、配置编辑、路由、工具
+client.js       客户端：侧边栏标签页、主面板、对话框、设置页
 locale/         显示元数据（zh / en）
 icon.svg        插件图标
 ```
@@ -108,17 +120,7 @@ cd ~/projects/dsh-plugins-dev/dsh-rclone
 node --check index.js && node --check client.js
 ```
 
-沙箱联调（不要重启主 DSH）：
-
-```sh
-SB=/home/dengnianchen/projects/test/dsh-sandbox
-cd "$SB" && DSH_HOME="$PWD" dsh plugin --profile web install /home/dengnianchen/projects/dsh-plugins-dev/dsh-rclone
-# 再把 @dyapple/dsh-rclone 加进 profiles/web/package.json 的 dsh.profile.bundles，
-# 并在 cordis.patch.yml 末尾加一行 - id: rclone / name: "@dyapple/dsh-rclone" / config: {}
-# 按 PID 杀掉 3098 宿主后重启，在右侧栏「开始」页的「rclone 存储」卡片试用
-```
-
-发版前检查：`node --check index.js client.js`，并在 3098 沙箱验证「首页 → 打开远程 → 路径直输 → 收藏 → 重启宿主后仍在 → 主面板跳到上次路径」；Agent 工具用一次 `rclone_remotes` + `rclone_list` 核对。
+沙箱联调（不要重启主 DSH）：把插件 link 安装到 sandbox profile、登记 bundles 与 `cordis.patch.yml` 行后按 PID 重启宿主；重点回归：主面板左右分栏、上传/下载/新建目录/重命名/复制/移动/删除、真实挂载与卸载、设置页新建/编辑/删除远程、切换会话与重启宿主后侧边栏目录恢复、Agent 的 `rclone_*` 工具。
 
 ## License
 
