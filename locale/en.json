@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "rclone storage",
+    "description": "Browse the remotes configured in rclone from the right-sidebar rclone storage tab or the main panel: jump straight to a typed path (including bucket/prefix for credentials that cannot list the bucket root), star folders into Favorites, see quota when the backend supports about, and sort or filter the current folder. The agent can query the same remotes with rclone_remotes and rclone_list. Favorites and the last visited location are kept in <DSH_HOME>/rclone. This version is read-only: it does not upload, delete, or rename, and does not include mounts, serve, or local-disk browsing."
+  }
+}
