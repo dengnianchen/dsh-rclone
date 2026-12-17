@@ -1,0 +1,18 @@
+# dsh-rclone bundle — profile patch layer.
+#
+# One loader row. The browser half is picked up through the package's
+# `dsh.client` declaration, exactly like the shipped ui-* packages.
+#
+# The Host runs the local `rclone` CLI through the subprocess capability for
+# every listing and quota read; nothing is exposed over a network port.
+#
+# Overrides (replace this `config` wholesale; the plugin fills every omitted key):
+#   dataDir      directory holding favorites and the last visited location;
+#                default "<DSH_HOME>/rclone"
+#   rclonePath   rclone executable name or absolute path; default "rclone"
+#   timeoutMs    per-command timeout in milliseconds, 1000–600000; default 60000
+#   maxOutputBytes  largest stdout buffer kept for one command, default 33554432
+- insert:
+    - id: rclone
+      name: '@dyapple/dsh-rclone'
+      config: {}

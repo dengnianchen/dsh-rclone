@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "rclone 存储",
+    "description": "在右侧栏的「rclone 存储」标签页或主面板里浏览 rclone 配置的远程存储：可以直接输入路径跳转（适合只能访问 bucket/prefix、不能列桶根的凭证），星标收藏常用目录，后端支持 about 时显示配额，并可排序、筛选当前目录。Agent 可用 rclone_remotes / rclone_list 查询同一远程。收藏夹和最近访问位置保存在 <DSH_HOME>/rclone。当前版本只读：不上传、不删除、不重命名，也不包含挂载、serve 与本地磁盘浏览。"
+  }
+}

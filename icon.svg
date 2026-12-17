@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none" role="img" aria-label="rclone storage">
+  <path d="M9 14.5a10 10 0 0 1 16.8-5.3" stroke="#2f7fbf" stroke-width="3" stroke-linecap="round"/>
+  <path d="M27 8v5h-5" stroke="#2f7fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M27 21.5a10 10 0 0 1-16.8 5.3" stroke="#2f7fbf" stroke-width="3" stroke-linecap="round"/>
+  <path d="M9 28v-5h5" stroke="#2f7fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
