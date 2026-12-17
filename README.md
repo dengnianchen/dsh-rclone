@@ -73,16 +73,16 @@
 ## 安装
 
 ```
-github:dengnianchen/dsh-rclone#v0.1.0-alpha.5
+github:dengnianchen/dsh-rclone#v0.1.0-alpha.6
 ```
 
 或让 Agent：
 
 ```text
-plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.0-alpha.5
+plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.0-alpha.6
 ```
 
-要求：DSH `0.2.2-rc.3` 或兼容版本，Node ≥ 20，本机有可用的 `rclone`（默认从 PATH 查找 `rclone`）；Mount 需要系统有 FUSE（Linux）或等价的 rclone mount 支持。
+要求：DSH `0.3.0-rc.3` 或兼容版本（路由鉴权交给 WebServer 的默认 required 策略），Node ≥ 20，本机有可用的 `rclone`（默认从 PATH 查找 `rclone`）；Mount 需要系统有 FUSE（Linux）或等价的 rclone mount 支持。
 
 ## 配置
 
