@@ -589,20 +589,20 @@ window.__ModuleLoader__.load({
 
     // ── glyphs ──────────────────────────────────────────────────────────────
 
-    /** Plugin mark: a storage bucket (used by the tab, guide card, sidebar entry and settings icon). */
+    /**
+     * Plugin mark: a data bucket drawn as a stacked-disk database cylinder.
+     * It is shared by the tab, guide card, left-sidebar entry and the
+     * `rclone 配置` settings page icon.
+     */
     function Glyph({ size = 16 }) {
+      const band = (top, bottom) => `M6.5 ${top} Q 18 ${top + 8} 29.5 ${top} V ${bottom} Q 18 ${bottom + 8} 6.5 ${bottom} Z`
       return h('svg', {
         width: size, height: size, viewBox: '0 0 36 36', fill: 'none', 'aria-hidden': true,
       },
-        h('path', {
-          d: 'M12.5 11V9.4a5.5 5.5 0 0 1 11 0V11',
-          stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round',
-        }),
-        h('path', {
-          d: 'M7.6 12.3h20.8l-2.1 14.6a3.3 3.3 0 0 1-3.3 2.8h-10a3.3 3.3 0 0 1-3.3-2.8L7.6 12.3Z',
-          fill: 'currentColor', opacity: 0.88,
-        }),
-        h('ellipse', { cx: 18, cy: 12.3, rx: 10.4, ry: 2.2, fill: 'currentColor' }),
+        h('ellipse', { cx: 18, cy: 9.2, rx: 11.5, ry: 3.8, fill: 'currentColor', opacity: 0.95 }),
+        h('path', { d: band(11.5, 15.0), fill: 'currentColor', opacity: 0.9 }),
+        h('path', { d: band(16.8, 20.3), fill: 'currentColor', opacity: 0.9 }),
+        h('path', { d: band(22.1, 25.6), fill: 'currentColor', opacity: 0.9 }),
       )
     }
 
