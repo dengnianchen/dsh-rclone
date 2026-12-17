@@ -992,16 +992,6 @@ export function apply(ctx, rawConfig) {
     res.end(text)
   }
 
-  /** Apply the browser-trust fence; true when the request was already answered. */
-  function rejected(req, res) {
-    const connection = ctx.get('connection')
-    if (connection === undefined) return false
-    const rejection = connection.requestRejection({ headers: req.headers })
-    if (rejection === undefined) return false
-    sendJson(res, rejection, { ok: false, error: 'untrusted' })
-    return true
-  }
-
   async function readJson(req) {
     const chunks = []
     let size = 0
@@ -1332,8 +1322,10 @@ export function apply(ctx, rawConfig) {
   ctx.effect(() => ctx.webServer.register({
     kind: 'prefix',
     path: ROUTE_PREFIX,
+    // Route admission (login + Host/Origin checks) is owned by the current
+    // WebServer route policy (auth defaults to required); do not repeat the
+    // removed legacy Connection.requestRejection check here.
     handler: (req, res) => {
-      if (rejected(req, res)) return
       Promise.resolve(handle(req, res)).catch((error) => {
         const message = typeof error?.message === 'string' && error.message !== ''
           ? error.message
