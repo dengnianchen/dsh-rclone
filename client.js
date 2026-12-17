@@ -1441,7 +1441,7 @@ window.__ModuleLoader__.load({
 
       const selectedList = Object.values(selected)
       const selectedCount = selectedList.length
-      const allVisibleSelected = items.length > 0 && items.every((item) => selected[item.name] === true)
+      const allVisibleSelected = items.length > 0 && items.every((item) => selected[item.name] !== undefined)
       const hasSelectedDir = selectedList.some((item) => item.isDir === true)
 
       const toggleOne = (item) => {
@@ -1630,7 +1630,7 @@ window.__ModuleLoader__.load({
                 model.items !== null && model.items.length > 0 ? t('noItemsMatch') : t('emptyFolder'),
               )
               : items.map((item) => {
-                const checked = selected[item.name] === true
+                const checked = selected[item.name] !== undefined
                 const nameContent = h(React.Fragment, null,
                   item.isDir
                     ? h('span', { className: 'rclone-folder-icon' }, h(FolderGlyph))
