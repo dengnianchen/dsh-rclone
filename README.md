@@ -84,13 +84,13 @@
 ## 安装
 
 ```
-github:dengnianchen/dsh-rclone#v0.1.0-alpha.11
+github:dengnianchen/dsh-rclone#v0.1.0
 ```
 
 或让 Agent：
 
 ```text
-plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.0-alpha.11
+plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.0
 ```
 
 要求：DSH `0.3.0-rc.3` 或兼容版本（路由鉴权交给 WebServer 的默认 required 策略），Node ≥ 20，本机有可用的 `rclone`（默认从 PATH 查找 `rclone`）；Mount 需要系统有 FUSE（Linux）或等价的 rclone mount 支持。
@@ -136,6 +136,10 @@ node --check index.js && node --check client.js
 ```
 
 沙箱联调（不要重启主 DSH）：把插件 link 安装到 sandbox profile、登记 bundles 与 `cordis.patch.yml` 行后按 PID 重启宿主；重点回归：主面板左右分栏、上传/下载/新建目录/重命名/复制/移动/删除、真实挂载与卸载、设置页新建/编辑/删除远程、切换会话与重启宿主后侧边栏目录恢复、Agent 的 `rclone_*` 工具。
+
+## 0.1.0
+
+首个正式版：rclone Explorer（主面板与右侧栏）、文件与文件夹操作、挂载管理、DSH 设置内的远程配置编辑、OSS 用量集成（账户点击跳转 remote、OSS 设置并入 rclone 设置页），并适配 DSH `0.3.0-rc.3` 的 WebServer 路由鉴权。此前 alpha.1–alpha.11 的修复与交互调整均已包含。
 
 ## License
 
