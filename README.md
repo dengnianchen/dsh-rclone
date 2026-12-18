@@ -55,7 +55,7 @@
 原来独立的 `@dyapple/dsh-oss-usage` 已并入本插件，界面与行为保持一致：
 
 - **左侧栏底部卡片**：在用户名上方列出所有 OSS 账户的实时配额（剩余 / 总计），带已用比例进度条、悬停详情、刷新与设置按钮；每 30 秒自动刷新，窗口重新获得焦点时也会刷新；
-- **点击账户打开远程**：点击卡片里的任意账户会打开主面板，并跳转到对应的 rclone remote 根目录。账户名与 remote 同名时直接匹配；否则按带分隔符的唯一前缀匹配（例如 `knowledge` → `knowledge-group`）；找不到对应 remote 时在卡片内提示；
+- **点击账户打开远程**：整行账户（含下方进度条）都是悬停和点击区域，点击会打开主面板，并跳转到对应的 rclone remote 根目录。账户名与 remote 同名时直接匹配；否则按带分隔符的唯一前缀匹配（例如 `knowledge` → `knowledge-group`）；找不到对应 remote 时在卡片内提示；
 - **设置 → rclone 配置 →「OSS 用量」子标签**：OSS 用量设置不再单独占用 DSH 设置导航，而是并入 rclone 设置页。可修改聚合端点与刷新间隔（5–3600 秒），保存后 Host 按新地址重新读取，卡片自动跟上；下方预览当前端点返回的账户与合计；卡片右上角的设置按钮会直接打开这个子标签。单个账户失败只影响该行，整体失败时保留上次数据并标记过期；
 - 数据由 Host 读取（上游接口没有 CORS），同源路由为 `GET /dsh-rclone/oss-usage/quota` 与 `GET|POST /dsh-rclone/oss-usage/settings`；原来的 `/api/oss-usage/*` 路径不再注册；
 - 配置放在本插件的 `rclone` 行里：`ossEndpoint`（默认聚合端点）、`ossRefreshMs`（默认 30000）、`ossTimeoutMs`（默认 20000）；
@@ -84,13 +84,13 @@
 ## 安装
 
 ```
-github:dengnianchen/dsh-rclone#v0.1.0-alpha.8
+github:dengnianchen/dsh-rclone#v0.1.0-alpha.9
 ```
 
 或让 Agent：
 
 ```text
-plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.0-alpha.8
+plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.0-alpha.9
 ```
 
 要求：DSH `0.3.0-rc.3` 或兼容版本（路由鉴权交给 WebServer 的默认 required 策略），Node ≥ 20，本机有可用的 `rclone`（默认从 PATH 查找 `rclone`）；Mount 需要系统有 FUSE（Linux）或等价的 rclone mount 支持。

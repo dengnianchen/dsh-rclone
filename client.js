@@ -2775,8 +2775,8 @@ window.__ModuleLoader__.load({
 .dsoq-rows{display:flex;flex-direction:column;gap:6px;min-width:0}
 .dsoq-row{display:flex;flex-direction:column;gap:4px;min-width:0}
 .dsoq-line{display:flex;align-items:baseline;gap:8px;min-width:0}
-.dsoq-open{width:100%;box-sizing:border-box;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:4px}
-.dsoq-open:hover .dsoq-name{text-decoration:underline}
+.dsoq-open{width:100%;box-sizing:border-box;padding:2px 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:4px}
+.dsoq-open:hover{background:var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-2))}
 .dsoq-open:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .dsoq-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:16px;color:var(--dsw-alias-label-primary)}
 .dsoq-amount{flex:none;font-size:11px;line-height:16px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--dsw-alias-label-secondary)}
@@ -2960,19 +2960,19 @@ window.__ModuleLoader__.load({
     /** One quota row: name, free / total, and the used-share bar. @param {object} props - row and translate. @returns {object} row element. */
     function QuotaRow({ row, t, onOpen }) {
       const interactive = typeof onOpen === 'function'
-      const line = (title, children) => h(interactive ? 'button' : 'div', interactive
-        ? { type: 'button', className: 'dsoq-line dsoq-open', title, onClick: onOpen }
-        : { className: 'dsoq-line', title }, children)
+      const rowProps = (title, extra = {}) => (interactive
+        ? { type: 'button', className: 'dsoq-row dsoq-open', title, onClick: onOpen, ...extra }
+        : { className: 'dsoq-row', title, ...extra })
       // A stale row still has the last good numbers: show them and mark it,
       // rather than replacing a working readout with an error line.
       if (typeof row.error === 'string' && row.error !== '' && row.stale !== true) {
         const errorTitle = `${row.label ?? row.id}: ${row.error}`
-        return h('div', { className: 'dsoq-row', title: interactive ? `${errorTitle} · ${t('openRemote')}` : errorTitle }, [
-          line(errorTitle, [
+        return h(interactive ? 'button' : 'div', rowProps(interactive ? `${errorTitle} · ${t('openRemote')}` : errorTitle), [
+          h('div', { className: 'dsoq-line' }, [
             h('span', { className: 'dsoq-name', key: 'name' }, row.label ?? row.id),
             h('span', { className: 'dsoq-amount', key: 'amount', 'data-level': 'error' }, t('failed')),
           ]),
-          h('div', { className: 'dsoq-track', key: 'track' },
+          h('div', { className: 'dsoq-track' },
             h('div', { className: 'dsoq-fill', 'data-level': 'high', style: { width: '100%', opacity: 0.25 } })),
         ])
       }
@@ -2988,15 +2988,14 @@ window.__ModuleLoader__.load({
       const stale = row.stale === true && typeof row.error === 'string' && row.error !== ''
       const title = `${t('remaining')} ${formatSize(remaining)} / ${t('quota')} ${formatSize(total)} · ${t('used')} ${formatSize(used)}${
         percent === undefined ? '' : ` · ${percent.toFixed(1)}%`}${stale ? ` · ${t('staleRow')}: ${row.error}` : ''}`
-      return h('div', { className: 'dsoq-row', title: interactive ? `${title} · ${t('openRemote')}` : title, 'data-stale': stale ? 'true' : undefined }, [
-        line(title, [
+      return h(interactive ? 'button' : 'div', rowProps(interactive ? `${title} · ${t('openRemote')}` : title, { 'data-stale': stale ? 'true' : undefined }), [
+        h('div', { className: 'dsoq-line' }, [
           h('span', { className: 'dsoq-name', key: 'name' }, row.label ?? row.id),
           stale ? h('span', { key: 'warn', className: 'dsoq-warn', 'aria-label': t('staleRow') }, '•') : null,
           h('span', { className: 'dsoq-amount', key: 'amount', 'data-level': level, 'data-stale': stale ? 'true' : undefined }, amountLabel(remaining, total)),
         ]),
         h('div', {
           className: 'dsoq-track',
-          key: 'track',
           role: 'progressbar',
           'aria-label': row.label ?? row.id,
           'aria-valuemin': 0,
