@@ -12,6 +12,11 @@
 #   rclonePath   rclone executable name or absolute path; default "rclone"
 #   timeoutMs    per-command timeout in milliseconds, 1000–600000; default 60000
 #   maxOutputBytes  largest stdout buffer kept for one command, default 33554432
+#   ossEndpoint     OSS usage aggregation endpoint; default the OSS usage service
+#   ossRefreshMs    OSS usage card refresh interval in milliseconds, 5000–3600000;
+#                   default 30000
+#   ossTimeoutMs    OSS usage endpoint timeout in milliseconds, 2000–120000;
+#                   default 20000
 - insert:
     - id: rclone
       name: '@dyapple/dsh-rclone'

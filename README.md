@@ -50,6 +50,16 @@
 - 需要交互式 OAuth 登录的后端会提示改用终端 `rclone config`；
 - 数据库里的密钥值会出现在编辑表单中；页面只在已登录的 DSH 设置里展示。
 
+### OSS 用量（集成自 @dyapple/dsh-oss-usage）
+
+原来独立的 `@dyapple/dsh-oss-usage` 已并入本插件，界面与行为保持一致：
+
+- **左侧栏底部卡片**：在用户名上方列出所有 OSS 账户的实时配额（剩余 / 总计），带已用比例进度条、悬停详情、刷新与设置按钮；每 30 秒自动刷新，窗口重新获得焦点时也会刷新；
+- **设置 → OSS 用量**：修改聚合端点与刷新间隔（5–3600 秒），保存后 Host 按新地址重新读取，卡片自动跟上；下方预览当前端点返回的账户与合计；单个账户失败只影响该行，整体失败时保留上次数据并标记过期；
+- 数据由 Host 读取（上游接口没有 CORS），同源路由为 `GET /dsh-rclone/oss-usage/quota` 与 `GET|POST /dsh-rclone/oss-usage/settings`；原来的 `/api/oss-usage/*` 路径不再注册；
+- 配置放在本插件的 `rclone` 行里：`ossEndpoint`（默认聚合端点）、`ossRefreshMs`（默认 30000）、`ossTimeoutMs`（默认 20000）；
+- 如果 profile 里还装着原来的 `@dyapple/dsh-oss-usage`，请先移除它（否则会出现两份同样的侧栏卡片和「OSS 用量」设置页）。
+
 ### Serve / 本地浏览
 
 未实现：Serve、本地磁盘（Local）浏览、原 rclone Web GUI 的 Dashboard / Transfers / 旧版 Settings 页面未迁移。
@@ -73,13 +83,13 @@
 ## 安装
 
 ```
-github:dengnianchen/dsh-rclone#v0.1.0-alpha.6
+github:dengnianchen/dsh-rclone#v0.1.0-alpha.7
 ```
 
 或让 Agent：
 
 ```text
-plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.0-alpha.6
+plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.0-alpha.7
 ```
 
 要求：DSH `0.3.0-rc.3` 或兼容版本（路由鉴权交给 WebServer 的默认 required 策略），Node ≥ 20，本机有可用的 `rclone`（默认从 PATH 查找 `rclone`）；Mount 需要系统有 FUSE（Linux）或等价的 rclone mount 支持。
@@ -95,6 +105,9 @@ plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.
 | `timeoutMs` | `60000` | 列举/配额等单次 rclone 命令超时毫秒数，1000–600000 |
 | `transferTimeoutMs` | `600000` | 上传、下载、复制、移动、删除、挂载启动的超时毫秒数，10000–3600000 |
 | `maxOutputBytes` | `33554432` | 单次命令保留的 stdout 上限（字节） |
+| `ossEndpoint` | 内置聚合端点 | OSS 用量端点地址（http/https），也可在「设置 → OSS 用量」里改 |
+| `ossRefreshMs` | `30000` | OSS 用量卡片刷新间隔，5000–3600000 |
+| `ossTimeoutMs` | `20000` | OSS 用量端点读取超时，2000–120000 |
 
 ## 状态与持久化
 
@@ -108,7 +121,8 @@ plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.
 
 ```
 index.js        宿主：rclone CLI、文件操作、挂载、配置编辑、路由、工具
-client.js       客户端：侧边栏标签页、主面板、对话框、设置页
+lib/oss-usage.mjs  宿主：OSS 用量端点读取、解析归一化、OSS 用量路由
+client.js       客户端：侧边栏标签页、主面板、对话框、设置页、OSS 用量卡片与设置页
 locale/         显示元数据（zh / en）
 icon.svg        插件图标
 ```
