@@ -1,6 +1,6 @@
 {
   "name": "@dyapple/dsh-rclone",
-  "version": "0.1.0-alpha.8",
+  "version": "0.1.0-alpha.9",
   "description": "rclone 存储：rclone-gui 版式主面板浏览远程文件，支持直输路径、收藏夹、上传下载、删除重命名、复制移动、挂载与远程配置编辑，并集成 OSS 账户实时用量侧栏卡片；点击用量账户可打开主面板对应 remote，OSS 用量设置并入 rclone 设置页；Agent 可用 rclone_* 工具操作。",
   "type": "module",
   "main": "index.js",
