@@ -2811,7 +2811,7 @@ window.__ModuleLoader__.load({
 .dso-oss-icon:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
 .dso-oss-icon:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .dso-oss-icon[data-spin="true"] svg{animation:dso-oss-spin 900ms linear infinite}
-.dso-oss-list{max-height:132px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+.dso-oss-list{max-height:132px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px;gap:2px}
 .dso-oss-empty{font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}
 @keyframes dso-oss-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.dso-oss-icon[data-spin="true"] svg{animation:none}}
