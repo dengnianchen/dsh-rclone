@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "rclone 存储",
-    "description": "在右侧栏「rclone 存储」标签页与主面板里浏览 rclone 配置的远程存储：主面板左侧是收藏夹与远程入口、右侧是浏览区；支持直接输入路径（适合只能访问 bucket/prefix、不能列桶根的凭证）、收藏夹、排序筛选、配额，以及上传、下载、新建文件夹、删除、重命名、复制和移动。挂载管理可把远程目录挂到本地空目录，挂载随 DSH 宿主运行。DSH 设置里新增「rclone 配置」页可新建、编辑、删除远程。侧边栏当前浏览目录在主面板/侧边栏分别持久化，切换会话或重启 DSH 后恢复。Agent 可用 rclone_remotes、rclone_list、rclone_mkdir、rclone_delete、rclone_rename、rclone_transfer、rclone_mounts、rclone_mount、rclone_unmount 操作同一远程。未实现 Serve 与本地磁盘浏览。"
+    "description": "在右侧栏「rclone 存储」标签页与主面板里浏览 rclone 配置的远程存储：主面板左侧是收藏夹与远程入口、右侧是浏览区；支持直输路径、收藏夹、排序筛选、配额，以及上传、下载、新建文件夹、删除、重命名、复制移动。挂载管理可把远程目录挂到本地空目录；DSH 设置里新增「rclone 配置」页管理远程。已集成原 @dyapple/dsh-oss-usage：左侧栏底部显示各 OSS 账户实时用量卡片，设置里新增「OSS 用量」页可改聚合端点与刷新间隔（配置键 ossEndpoint / ossRefreshMs / ossTimeoutMs）。侧边栏当前目录与主面板上次位置在切换会话或重启 DSH 后恢复。Agent 可用 rclone_* 工具操作同一远程。未实现 Serve 与本地磁盘浏览。"
   }
 }

@@ -11,6 +11,7 @@
 import fsp from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
+import { applyOssUsage } from './lib/oss-usage.mjs'
 
 /** Route prefix owned by this plugin. Registered as one HTTP prefix route. */
 const ROUTE_PREFIX = '/dsh-rclone'
@@ -1573,4 +1574,10 @@ export function apply(ctx, rawConfig) {
       presentCall: (args) => ({ card: 'generic', title: 'rclone_unmount', rawInput: args }),
     })
   }, 'rclone: agent tools')
+
+  // OSS account usage: the sidebar footer card and the OSS usage settings
+  // section were originally a separate plugin (@dyapple/dsh-oss-usage); they
+  // live here now and share this row's config (`ossEndpoint` / `ossRefreshMs`
+  // / `ossTimeoutMs`) while keeping their own routes and slots.
+  applyOssUsage(ctx, rawConfig)
 }
