@@ -2775,7 +2775,7 @@ window.__ModuleLoader__.load({
 .dsoq-rows{display:flex;flex-direction:column;gap:6px;min-width:0}
 .dsoq-row{display:flex;flex-direction:column;gap:4px;min-width:0}
 .dsoq-line{display:flex;align-items:baseline;gap:8px;min-width:0}
-.dsoq-open{width:100%;box-sizing:border-box;padding:2px 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:4px}
+.dsoq-open{width:100%;box-sizing:border-box;padding:4px 6px;margin:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:5px}
 .dsoq-open:hover{background:var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-2))}
 .dsoq-open:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .dsoq-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:16px;color:var(--dsw-alias-label-primary)}
