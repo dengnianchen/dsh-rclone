@@ -19,6 +19,9 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const h = React.createElement
 
+    /** Cross-component request to land on a sub-tab of the rclone settings page. */
+    let settingsTabRequest = null
+
     /** Client locale namespace. */
     const NS = 'rclone'
     /** Tab type id; also the key the pane slots dispatch on. */
@@ -1791,7 +1794,7 @@ window.__ModuleLoader__.load({
 
     // ── settings page: rclone config editor ─────────────────────────────────
 
-    function RcloneSettingsPage({ t }) {
+    function RcloneSettingsPage({ t, tOss, OssSettingsPage }) {
       const [config, setConfig] = React.useState(null)
       const [phase, setPhase] = React.useState('loading')
       const [error, setError] = React.useState('')
@@ -1802,6 +1805,20 @@ window.__ModuleLoader__.load({
       const schemaSeqRef = React.useRef(0)
       const aliveRef = React.useRef(true)
       const editorRef = React.useRef(null)
+      const [section, setSection] = React.useState(() => {
+        const initial = settingsTabRequest === 'oss' ? 'oss' : 'remotes'
+        settingsTabRequest = null
+        return initial
+      })
+
+      React.useEffect(() => {
+        const handler = (event) => {
+          const value = event?.detail?.section
+          if (value === 'oss' || value === 'remotes') setSection(value)
+        }
+        window.addEventListener('dsh-rclone:settings-section', handler)
+        return () => window.removeEventListener('dsh-rclone:settings-section', handler)
+      }, [])
 
       React.useEffect(() => {
         aliveRef.current = true
@@ -2123,8 +2140,7 @@ window.__ModuleLoader__.load({
         )
       }
 
-      return h('div', { className: 'rclone-settings' },
-        h('style', null, CSS),
+      const remotePane = h(React.Fragment, null,
         h('div', { className: 'rclone-settings-head' },
           h('div', null,
             h('h2', { className: 'rclone-settings-title' }, t('settingsTitle')),
@@ -2172,6 +2188,37 @@ window.__ModuleLoader__.load({
                 )),
             ),
         h('div', { className: 'rclone-settings-foot' }, t('settingsFoot')),
+      )
+
+      const ossPane = h('div', { className: 'rclone-settings-oss' },
+        h('div', { className: 'rclone-settings-head' },
+          h('div', null,
+            h('h2', { className: 'rclone-settings-title' }, tOss !== undefined ? tOss('nav') : 'OSS'),
+            h('div', { className: 'rclone-settings-help' }, tOss !== undefined ? tOss('pageIntro') : ''),
+          ),
+        ),
+        OssSettingsPage !== undefined && tOss !== undefined ? h(OssSettingsPage, { t: tOss }) : null,
+      )
+
+      return h('div', { className: 'rclone-settings' },
+        h('style', null, CSS),
+        h('div', { className: 'rclone-settings-tabs', role: 'tablist', 'aria-label': t('settingsTitle') },
+          h('button', {
+            type: 'button',
+            role: 'tab',
+            'aria-selected': section === 'remotes',
+            className: `rclone-settings-tab${section === 'remotes' ? ' selected' : ''}`,
+            onClick: () => setSection('remotes'),
+          }, t('settingsTabRemotes')),
+          h('button', {
+            type: 'button',
+            role: 'tab',
+            'aria-selected': section === 'oss',
+            className: `rclone-settings-tab${section === 'oss' ? ' selected' : ''}`,
+            onClick: () => setSection('oss'),
+          }, tOss !== undefined ? tOss('nav') : 'OSS'),
+        ),
+        section === 'oss' ? ossPane : remotePane,
       )
     }
 
@@ -2341,6 +2388,12 @@ window.__ModuleLoader__.load({
 .rclone-settings-readonly{font-size:11.5px;color:var(--dsw-alias-label-secondary)}
 .rclone-settings-subhead{margin-top:4px;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--dsw-alias-label-secondary);font-weight:600}
 .rclone-settings-custom-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:6px;align-items:center}
+.rclone-settings-tabs{display:flex;align-items:center;gap:4px;margin:0 0 14px;padding:0 0 10px;border-bottom:.5px solid var(--dsw-alias-border-l2)}
+.rclone-settings-tab{height:30px;padding:0 12px;border:none;border-radius:var(--dsw-radius-md);background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:13px;line-height:20px;cursor:pointer}
+.rclone-settings-tab:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.rclone-settings-tab.selected{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-weight:600}
+.rclone-settings-tab:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.rclone-settings-oss{display:flex;flex-direction:column}
 .rclone-settings-foot{font-size:11px;color:var(--dsw-alias-label-secondary);line-height:1.45}
 .rclone-settings .rclone-primary,.rclone-settings .rclone-secondary{font-size:12px}
 .rclone-settings .rclone-secondary{padding:4px 10px}
@@ -2471,6 +2524,7 @@ window.__ModuleLoader__.load({
       saving: "保存中…",
       save: "保存",
       settingsTitle: "rclone 远程配置",
+      settingsTabRemotes: "远程配置",
       settingsHelp: "直接编辑 rclone 的远程配置；保存会让 Explorer 立刻看到变化。前端只展示非高级选项，留空的项交给 rclone 默认值。",
       configFile: "配置文件",
       executable: "rclone",
@@ -2606,6 +2660,7 @@ window.__ModuleLoader__.load({
       saving: "Saving…",
       save: "Save",
       settingsTitle: "rclone remote configuration",
+      settingsTabRemotes: "Remote config",
       settingsHelp: "Edit rclone remotes directly; saving refreshes the Explorer. Only non-advanced backend options are shown; empty fields keep rclone defaults.",
       configFile: "Config file",
       executable: "rclone",
@@ -2631,6 +2686,7 @@ window.__ModuleLoader__.load({
     const NS = 'oss-usage'
     const QUOTA_ROUTE = '/dsh-rclone/oss-usage/quota'
     const SETTINGS_ROUTE = '/dsh-rclone/oss-usage/settings'
+    const REMOTES_ROUTE = '/dsh-rclone/remotes'
     const DEFAULT_REFRESH_MS = 30_000
     const MIN_REFRESH_MS = 10_000
     const MAX_REFRESH_MS = 3_600_000
@@ -2670,6 +2726,9 @@ window.__ModuleLoader__.load({
       freshTitle: '数据最新',
       staleTitle: '数据可能过期',
       staleRow: '读取超时，显示上次数据',
+      openRemote: '点击打开对应 remote',
+      noRemoteFound: '未找到与 {account} 对应的 rclone remote',
+      openRemoteFailed: '打开 remote 失败：{error}',
     }
 
     const en = {
@@ -2706,6 +2765,9 @@ window.__ModuleLoader__.load({
       freshTitle: 'Up to date',
       staleTitle: 'Data may be stale',
       staleRow: 'Read timed out; showing the previous numbers',
+      openRemote: 'Click to open the matching remote',
+      noRemoteFound: 'No rclone remote matches {account}',
+      openRemoteFailed: 'Could not open the remote: {error}',
     }
 
     /** Shared quota-row styles (card and Settings preview). */
@@ -2713,6 +2775,9 @@ window.__ModuleLoader__.load({
 .dsoq-rows{display:flex;flex-direction:column;gap:6px;min-width:0}
 .dsoq-row{display:flex;flex-direction:column;gap:4px;min-width:0}
 .dsoq-line{display:flex;align-items:baseline;gap:8px;min-width:0}
+.dsoq-open{width:100%;box-sizing:border-box;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:4px}
+.dsoq-open:hover .dsoq-name{text-decoration:underline}
+.dsoq-open:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .dsoq-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:16px;color:var(--dsw-alias-label-primary)}
 .dsoq-amount{flex:none;font-size:11px;line-height:16px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--dsw-alias-label-secondary)}
 .dsoq-amount[data-level="warn"]{color:var(--dsw-alias-state-warn-primary)}
@@ -2856,13 +2921,54 @@ window.__ModuleLoader__.load({
       return { status: response.status, body }
     }
 
+    /**
+     * Match an OSS usage account to an rclone remote. Account names usually
+     * equal the remote name; otherwise a unique prefix with a separator
+     * (knowledge -> knowledge-group) is accepted.
+     */
+    function matchRemoteForAccount(remotes, row) {
+      const candidates = []
+      for (const raw of [row?.id, row?.label]) {
+        if (typeof raw !== 'string') continue
+        const name = raw.trim().toLowerCase()
+        if (name !== '' && !candidates.includes(name)) candidates.push(name)
+      }
+      const list = remotes
+        .filter((remote) => remote !== null && typeof remote === 'object' && typeof remote.name === 'string' && remote.name !== '')
+        .map((remote) => ({ remote, name: remote.name.toLowerCase() }))
+      for (const candidate of candidates) {
+        const exact = list.find((entry) => entry.name === candidate)
+        if (exact !== undefined) return exact.remote
+      }
+      for (const candidate of candidates) {
+        const prefixed = list.filter((entry) => entry.name.startsWith(`${candidate}-`)
+          || entry.name.startsWith(`${candidate}_`) || entry.name.startsWith(`${candidate}.`))
+        if (prefixed.length > 0) {
+          return prefixed.sort((a, b) => a.name.length - b.name.length)[0].remote
+        }
+      }
+      for (const candidate of candidates) {
+        const parents = list.filter((entry) => candidate.startsWith(`${entry.name}-`)
+          || candidate.startsWith(`${entry.name}_`) || candidate.startsWith(`${entry.name}.`))
+        if (parents.length > 0) {
+          return parents.sort((a, b) => b.name.length - a.name.length)[0].remote
+        }
+      }
+      return undefined
+    }
+
     /** One quota row: name, free / total, and the used-share bar. @param {object} props - row and translate. @returns {object} row element. */
-    function QuotaRow({ row, t }) {
+    function QuotaRow({ row, t, onOpen }) {
+      const interactive = typeof onOpen === 'function'
+      const line = (title, children) => h(interactive ? 'button' : 'div', interactive
+        ? { type: 'button', className: 'dsoq-line dsoq-open', title, onClick: onOpen }
+        : { className: 'dsoq-line', title }, children)
       // A stale row still has the last good numbers: show them and mark it,
       // rather than replacing a working readout with an error line.
       if (typeof row.error === 'string' && row.error !== '' && row.stale !== true) {
-        return h('div', { className: 'dsoq-row', title: `${row.label ?? row.id}: ${row.error}` }, [
-          h('div', { className: 'dsoq-line', key: 'line' }, [
+        const errorTitle = `${row.label ?? row.id}: ${row.error}`
+        return h('div', { className: 'dsoq-row', title: interactive ? `${errorTitle} · ${t('openRemote')}` : errorTitle }, [
+          line(errorTitle, [
             h('span', { className: 'dsoq-name', key: 'name' }, row.label ?? row.id),
             h('span', { className: 'dsoq-amount', key: 'amount', 'data-level': 'error' }, t('failed')),
           ]),
@@ -2882,8 +2988,8 @@ window.__ModuleLoader__.load({
       const stale = row.stale === true && typeof row.error === 'string' && row.error !== ''
       const title = `${t('remaining')} ${formatSize(remaining)} / ${t('quota')} ${formatSize(total)} · ${t('used')} ${formatSize(used)}${
         percent === undefined ? '' : ` · ${percent.toFixed(1)}%`}${stale ? ` · ${t('staleRow')}: ${row.error}` : ''}`
-      return h('div', { className: 'dsoq-row', title, 'data-stale': stale ? 'true' : undefined }, [
-        h('div', { className: 'dsoq-line', key: 'line' }, [
+      return h('div', { className: 'dsoq-row', title: interactive ? `${title} · ${t('openRemote')}` : title, 'data-stale': stale ? 'true' : undefined }, [
+        line(title, [
           h('span', { className: 'dsoq-name', key: 'name' }, row.label ?? row.id),
           stale ? h('span', { key: 'warn', className: 'dsoq-warn', 'aria-label': t('staleRow') }, '•') : null,
           h('span', { className: 'dsoq-amount', key: 'amount', 'data-level': level, 'data-stale': stale ? 'true' : undefined }, amountLabel(remaining, total)),
@@ -2904,10 +3010,11 @@ window.__ModuleLoader__.load({
       ])
     }
 
-    /** Sidebar-foot quota card. @param {object} props - slot props (`wide`, `t`, `openSettings`). @returns {object | null} card or nothing in the rail. */
-    function QuotaCard({ wide, t, openSettings }) {
+    /** Sidebar-foot quota card. @param {object} props - slot props (`wide`, `t`, `openSettings`, `openMain`). @returns {object | null} card or nothing in the rail. */
+    function QuotaCard({ wide, t, openSettings, openMain }) {
       const [state, setState] = React.useState({ phase: 'loading', data: undefined, error: undefined })
       const [spinning, setSpinning] = React.useState(false)
+      const [openNotice, setOpenNotice] = React.useState(undefined)
       const intervalRef = React.useRef(DEFAULT_REFRESH_MS)
       const controllerRef = React.useRef(undefined)
       const timerRef = React.useRef(undefined)
@@ -2961,6 +3068,26 @@ window.__ModuleLoader__.load({
           window.removeEventListener('focus', wake)
         }
       }, [load])
+
+      /** Open the main panel at the rclone remote matching this OSS account. */
+      const openAccount = async (row) => {
+        if (typeof openMain !== 'function') return
+        setOpenNotice(undefined)
+        try {
+          const { status, body } = await readJson(REMOTES_ROUTE)
+          if (status >= 400 || body === undefined || body.ok !== true || !Array.isArray(body.remotes)) {
+            throw new Error(body !== undefined && typeof body.error === 'string' ? body.error : `HTTP ${status}`)
+          }
+          const target = matchRemoteForAccount(body.remotes, row)
+          if (target === undefined) {
+            setOpenNotice(t('noRemoteFound', { account: row.label ?? row.id }))
+            return
+          }
+          await openMain(target.name, '')
+        } catch (error) {
+          setOpenNotice(t('openRemoteFailed', { error: messageOf(error) }))
+        }
+      }
 
       if (!wide) return null
 
@@ -3057,7 +3184,7 @@ window.__ModuleLoader__.load({
       let body = null
       if (accounts.length > 0) {
         body = h('div', { className: 'dsoq-rows dso-oss-list', key: 'rows' },
-          accounts.map((row) => h(QuotaRow, { row, t, key: row.id ?? row.label })))
+          accounts.map((row) => h(QuotaRow, { row, t, key: row.id ?? row.label, onOpen: () => { void openAccount(row) } })))
       } else {
         const text = data !== undefined && data.ok === false
           ? `${t('unavailable')}: ${data.error ?? 'unknown error'}`
@@ -3076,7 +3203,10 @@ window.__ModuleLoader__.load({
           key: 'card',
           role: 'group',
           'aria-label': t('title'),
-        }, [head, body]))
+        }, [head, body,
+          openNotice === undefined
+            ? null
+            : h('div', { key: 'notice', className: 'dso-oss-empty', role: 'status' }, openNotice)]))
     }
 
     /** Settings page: endpoint, refresh interval, and a preview of the returned accounts. @param {object} props - slot props (`t`). @returns {object} page element. */
@@ -3288,7 +3418,7 @@ window.__ModuleLoader__.load({
             const actions = instance?.actions
             if (actions === undefined) continue
             if (typeof actions.openSection === 'function') {
-              actions.openSection('oss-usage')
+              actions.openSection('rclone')
               return true
             }
             if (typeof actions.open === 'function') {
@@ -3313,25 +3443,25 @@ window.__ModuleLoader__.load({
 
     return {
       inject: ['slots', 'locale'],
-      apply(ctx) {
+      apply(ctx, options = {}) {
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'oss-usage: dictionaries')
         const t = ctx.locale.bind(NS)
         const openSettings = createSettingsOpener(ctx)
+        const openOssSettings = () => {
+          settingsTabRequest = 'oss'
+          const opened = openSettings()
+          window.dispatchEvent(new CustomEvent('dsh-rclone:settings-section', { detail: { section: 'oss' } }))
+          return opened
+        }
         ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
           name: 'sidebar.footer.action',
           id: 'oss-usage',
           order: 10,
           locale: NS,
           label: () => t('title'),
-          inject: () => ({ openSettings }),
+          inject: () => ({ openSettings: openOssSettings, openMain: options.openMain }),
         }, QuotaCard))
-        ctx.slots.inject('settings.section', () => ctx.slots.register({
-          name: 'settings.section',
-          id: 'oss-usage',
-          order: SETTINGS_ORDER,
-          locale: NS,
-          label: () => t('nav'),
-        }, SettingsPage))
+        return { t, SettingsPage }
       },
     }
     })()
@@ -3358,6 +3488,10 @@ window.__ModuleLoader__.load({
           const layout = ctx.get('layout')
           if (layout !== undefined) layout.selectPanel(PANEL_ID)
         }
+
+        // OSS usage card (merged from @dyapple/dsh-oss-usage). Its settings
+        // page is rendered inside RcloneSettingsPage as an OSS usage sub-tab.
+        const ossUsage = ossUsageClient.apply(ctx, { openMain })
 
         ctx.effect(() => ctx.sidebarRightTabs.register({
           id: TYPE_ID,
@@ -3405,7 +3539,7 @@ window.__ModuleLoader__.load({
           order: 70,
           locale: NS,
           label: () => t('settingsNav'),
-        }, RcloneSettingsPage)), 'rclone: settings section')
+        }, (props) => h(RcloneSettingsPage, { ...props, tOss: ossUsage.t, OssSettingsPage: ossUsage.SettingsPage }))), 'rclone: settings section')
 
         ctx.effect(() => ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
           name: 'settings.section.icon',
@@ -3413,8 +3547,6 @@ window.__ModuleLoader__.load({
           order: 70,
         }, PanelIcon)), 'rclone: settings icon')
 
-        // Sidebar OSS usage card + Settings → OSS usage, from the merged plugin.
-        ossUsageClient.apply(ctx)
       },
     }
   },
