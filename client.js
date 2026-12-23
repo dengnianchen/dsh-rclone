@@ -3012,7 +3012,6 @@ window.__ModuleLoader__.load({
     /** Sidebar-foot quota card. @param {object} props - slot props (`wide`, `t`, `openSettings`, `openMain`). @returns {object | null} card or nothing in the rail. */
     function QuotaCard({ wide, t, openSettings, openMain }) {
       const [state, setState] = React.useState({ phase: 'loading', data: undefined, error: undefined })
-      const [spinning, setSpinning] = React.useState(false)
       const [openNotice, setOpenNotice] = React.useState(undefined)
       const intervalRef = React.useRef(DEFAULT_REFRESH_MS)
       const controllerRef = React.useRef(undefined)
@@ -3020,13 +3019,12 @@ window.__ModuleLoader__.load({
       const aliveRef = React.useRef(true)
       const remembered = React.useRef({ accounts: [], updatedAt: undefined })
 
-      const load = React.useCallback(async (force) => {
+      const load = React.useCallback(async () => {
         controllerRef.current?.abort()
         const controller = new AbortController()
         controllerRef.current = controller
-        if (force) setSpinning(true)
         try {
-          const { body } = await readJson(force ? `${QUOTA_ROUTE}?force=1` : QUOTA_ROUTE, { signal: controller.signal })
+          const { body } = await readJson(QUOTA_ROUTE, { signal: controller.signal })
           if (!aliveRef.current || controller.signal.aborted) return
           if (body === undefined) throw new Error('malformed response')
           if (body !== null && typeof body === 'object' && Number.isFinite(body.refreshMs)) {
@@ -3040,8 +3038,6 @@ window.__ModuleLoader__.load({
             data: previous.data,
             error: messageOf(error),
           }))
-        } finally {
-          if (aliveRef.current) setSpinning(false)
         }
       }, [])
 
@@ -3050,11 +3046,11 @@ window.__ModuleLoader__.load({
         let stopped = false
         const tick = async () => {
           if (stopped) return
-          await load(false)
+          await load()
           if (stopped) return
           timerRef.current = window.setTimeout(tick, intervalRef.current)
         }
-        const wake = () => { if (document.visibilityState === 'visible') void load(false) }
+        const wake = () => { if (document.visibilityState === 'visible') void load() }
         void tick()
         document.addEventListener('visibilitychange', wake)
         window.addEventListener('focus', wake)
@@ -3130,31 +3126,6 @@ window.__ModuleLoader__.load({
         h('span', { className: 'dso-oss-title', key: 'title' }, t('title')),
         h('span', { className: 'dso-oss-stamp', key: 'stamp' }, stamp),
         h('div', { className: 'dso-oss-tools', key: 'tools' }, [
-          h('button', {
-            key: 'refresh',
-            type: 'button',
-            className: 'dso-oss-icon',
-            'aria-label': t('refresh'),
-            title: t('refresh'),
-            'data-spin': spinning ? 'true' : undefined,
-            onClick: () => { void load(true) },
-          }, h('svg', { width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true }, [
-            h('path', {
-              key: 'arc',
-              d: 'M13.5 8a5.5 5.5 0 1 1-1.9-4.16',
-              stroke: 'currentColor',
-              strokeWidth: 1.6,
-              strokeLinecap: 'round',
-            }),
-            h('path', {
-              key: 'tip',
-              d: 'M13.6 1.9v3.1h-3.1',
-              stroke: 'currentColor',
-              strokeWidth: 1.6,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
-            }),
-          ])),
           h('button', {
             key: 'settings',
             type: 'button',
