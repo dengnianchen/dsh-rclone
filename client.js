@@ -24,6 +24,8 @@ window.__ModuleLoader__.load({
 
     /** Client locale namespace. */
     const NS = 'rclone'
+    /** Package name the Plugins page keys this bundle's detail page by. */
+    const PACKAGE_NAME = '@dyapple/dsh-rclone'
     /** Tab type id; also the key the pane slots dispatch on. */
     const TYPE_ID = 'rclone'
     const KIND = 'rclone'
@@ -3364,50 +3366,24 @@ window.__ModuleLoader__.load({
         ]))
     }
 
-    /**
-     * Open the DSH Settings panel on this plugin's section.
-     *
-     * The settings shell keeps its open state in the store it registers with the
-     * `sidebar.settings` entry, and exposes no service for opening it. The slot
-     * ledger carries that store handle, so read it from there; when the shell is
-     * absent (a profile without the settings bundle) fall back to the settings
-     * command's own web shortcut.
-     * @param ctx - client plugin context.
-     * @returns {boolean} whether an opening path was found.
-     */
+    /** Open this plugin's detail page in the Plugins panel, on its Settings tab. */
     function createSettingsOpener(ctx) {
       return () => {
         try {
-          for (const entry of ctx.slots.entriesOfSlot('sidebar.settings')) {
-            // The ledger keeps the registered store on the entry itself; the
-            // `options` copy is the JSON-safe projection and carries no handle.
-            const declaration = entry?.store ?? entry?.options?.store
-            if (declaration === undefined) continue
-            const handle = typeof declaration === 'function' ? declaration() : declaration
-            const instance = typeof handle?.create === 'function' ? handle.create() : handle
-            const actions = instance?.actions
-            if (actions === undefined) continue
-            if (typeof actions.openSection === 'function') {
-              actions.openSection('rclone')
-              return true
-            }
-            if (typeof actions.open === 'function') {
-              actions.open()
-              return true
-            }
+          const navigation = ctx.get('pluginNavigation')
+          if (navigation !== undefined && navigation !== null && typeof navigation.openBundle === 'function') {
+            navigation.openBundle(PACKAGE_NAME)
+            return true
           }
-        } catch {
-          // Fall through to the shortcut path.
-        }
+        } catch {}
         try {
-          // Settings command default on the web: primary+alt+Comma.
-          window.dispatchEvent(new KeyboardEvent('keydown', {
-            key: ',', code: 'Comma', ctrlKey: true, altKey: true, bubbles: true,
-          }))
-          return true
-        } catch {
-          return false
-        }
+          const layout = ctx.get('layout')
+          if (layout !== undefined && typeof layout.selectPanel === 'function') {
+            layout.selectPanel('plugins')
+            return true
+          }
+        } catch {}
+        return false
       }
     }
 
@@ -3503,19 +3479,19 @@ window.__ModuleLoader__.load({
           locale: NS,
         }, () => h(MainPanel, { t }))), 'rclone: main panel')
 
-        ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register({
-          name: 'settings.section',
+        ctx.effect(() => ctx.slots.inject('plugins.bundle.settings', () => ctx.slots.register({
+          name: 'plugins.bundle.settings',
           id: 'rclone',
           order: 70,
           locale: NS,
-          label: () => t('settingsNav'),
-        }, (props) => h(RcloneSettingsPage, { ...props, tOss: ossUsage.t, OssSettingsPage: ossUsage.SettingsPage }))), 'rclone: settings section')
-
-        ctx.effect(() => ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
-          name: 'settings.section.icon',
-          id: 'rclone',
-          order: 70,
-        }, PanelIcon)), 'rclone: settings icon')
+        }, (props) => {
+          const subject = props?.subject
+          if (subject === null || typeof subject !== 'object' || subject.kind !== 'bundle' ||
+              subject.pkg === null || typeof subject.pkg !== 'object' || subject.pkg.name !== PACKAGE_NAME) {
+            return null
+          }
+          return h(RcloneSettingsPage, { ...props, tOss: ossUsage.t, OssSettingsPage: ossUsage.SettingsPage })
+        })), 'rclone: plugin settings page')
 
       },
     }
