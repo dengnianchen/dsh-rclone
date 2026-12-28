@@ -1991,6 +1991,9 @@ window.__ModuleLoader__.load({
 
       const remotes = config !== null && Array.isArray(config.remotes) ? config.remotes : []
       const providers = config !== null && Array.isArray(config.providers) ? config.providers : []
+      const editingRemote = editor !== null && editor.mode === 'update' && remotes.some((remote) => remote.name === editor.name)
+        ? editor.name
+        : null
 
       const renderEditor = () => {
         if (editor === null) return null
@@ -2146,7 +2149,7 @@ window.__ModuleLoader__.load({
           : null,
         error !== '' ? h('div', { className: 'rclone-settings-message rclone-settings-error', role: 'alert' }, error) : null,
         notice !== null ? h('div', { className: `rclone-settings-message${notice.tone === 'success' ? ' rclone-settings-success' : ''}` }, notice.text) : null,
-        renderEditor(),
+        editor !== null && editingRemote !== editor.name ? renderEditor() : null,
         phase === 'loading'
           ? h('div', { className: 'rclone-empty' }, t('loading'))
           : phase === 'error'
@@ -2154,22 +2157,30 @@ window.__ModuleLoader__.load({
             : h('div', { className: 'rclone-settings-remotes' },
               remotes.length === 0
                 ? h('div', { className: 'rclone-empty' }, t('noRemotes'))
-                : remotes.map((remote) => h('div', { className: 'rclone-settings-remote', key: remote.name },
-                  h('div', { className: 'rclone-settings-remote-main' },
-                    h('span', { className: 'rclone-settings-remote-name' }, remote.name),
-                    remote.type !== '' ? h('span', { className: 'rclone-badge' }, remote.type) : null,
-                  ),
-                  deleting === remote.name
-                    ? h('div', { className: 'rclone-settings-confirm' },
-                      h('span', null, t('confirmDeleteRemote', { name: remote.name })),
-                      h('button', { type: 'button', className: 'rclone-primary rclone-danger', disabled: busy, onClick: () => { void deleteRemote(remote.name) } }, t('deleteConfirm')),
-                      h('button', { type: 'button', className: 'rclone-secondary', disabled: busy, onClick: () => setDeleting(null) }, t('cancel')),
-                    )
-                    : h('div', { className: 'rclone-settings-remote-actions' },
-                      h('button', { type: 'button', className: 'rclone-secondary', disabled: busy, onClick: () => startUpdate(remote) }, t('edit')),
-                      h('button', { type: 'button', className: 'rclone-secondary', disabled: busy, onClick: () => setDeleting(remote.name) }, t('delete')),
+                : remotes.map((remote) => {
+                  if (editingRemote === remote.name) {
+                    return h('div', {
+                      className: 'rclone-settings-remote rclone-settings-remote-editing',
+                      key: remote.name,
+                    }, renderEditor())
+                  }
+                  return h('div', { className: 'rclone-settings-remote', key: remote.name },
+                    h('div', { className: 'rclone-settings-remote-main' },
+                      h('span', { className: 'rclone-settings-remote-name' }, remote.name),
+                      remote.type !== '' ? h('span', { className: 'rclone-badge' }, remote.type) : null,
                     ),
-                )),
+                    deleting === remote.name
+                      ? h('div', { className: 'rclone-settings-confirm' },
+                        h('span', null, t('confirmDeleteRemote', { name: remote.name })),
+                        h('button', { type: 'button', className: 'rclone-primary rclone-danger', disabled: busy, onClick: () => { void deleteRemote(remote.name) } }, t('deleteConfirm')),
+                        h('button', { type: 'button', className: 'rclone-secondary', disabled: busy, onClick: () => setDeleting(null) }, t('cancel')),
+                      )
+                      : h('div', { className: 'rclone-settings-remote-actions' },
+                        h('button', { type: 'button', className: 'rclone-secondary', disabled: busy, onClick: () => startUpdate(remote) }, t('edit')),
+                        h('button', { type: 'button', className: 'rclone-secondary', disabled: busy, onClick: () => setDeleting(remote.name) }, t('delete')),
+                      ),
+                  )
+                }),
             ),
         h('div', { className: 'rclone-settings-foot' }, t('settingsFoot')),
       )
@@ -2345,6 +2356,7 @@ window.__ModuleLoader__.load({
 .rclone-settings-success{color:var(--dsw-alias-state-success-primary, var(--dsw-alias-brand-primary))}
 .rclone-settings-remotes{display:flex;flex-direction:column;gap:2px}
 .rclone-settings-remote{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-bottom:.5px solid var(--dsw-alias-border-l1);min-width:0;flex-wrap:wrap}
+.rclone-settings-remote-editing{display:block;padding:8px 0}
 .rclone-settings-remote-main{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto}
 .rclone-settings-remote-name{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rclone-settings-remote-actions,.rclone-settings-confirm{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
