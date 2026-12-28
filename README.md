@@ -86,13 +86,13 @@
 ## 安装
 
 ```
-github:dengnianchen/dsh-rclone#v0.1.3
+github:dengnianchen/dsh-rclone#v0.1.4
 ```
 
 或让 Agent：
 
 ```text
-plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.3
+plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.4
 ```
 
 要求：DSH `>=0.4.0-rc.1 <0.5.0-0`，Node ≥ 20，本机有可用的 `rclone`（默认从 PATH 查找 `rclone`）；Mount 需要系统有 FUSE（Linux）或等价的 rclone mount 支持。
@@ -138,6 +138,10 @@ node --check index.js && node --check client.js
 ```
 
 沙箱联调（不要重启主 DSH）：把插件 link 安装到 sandbox profile、登记 bundles 与 `cordis.patch.yml` 行后按 PID 重启宿主；重点回归：主面板左右分栏、上传/下载/新建目录/重命名/复制/移动/删除、真实挂载与卸载、设置页新建/编辑/删除远程、切换会话与重启宿主后侧边栏目录恢复、Agent 的 `rclone_*` 工具。
+
+## 0.1.4
+
+- 编辑现有 remote 时，编辑表单在该 remote 所在行原地展开，不再跳到列表顶部；新建 remote 的表单仍显示在列表上方。
 
 ## 0.1.3
 
