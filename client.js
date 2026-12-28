@@ -19,9 +19,6 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const h = React.createElement
 
-    /** Cross-component request to land on a sub-tab of the rclone settings page. */
-    let settingsTabRequest = null
-
     /** Client locale namespace. */
     const NS = 'rclone'
     /** Package name the Plugins page keys this bundle's detail page by. */
@@ -1807,21 +1804,6 @@ window.__ModuleLoader__.load({
       const schemaSeqRef = React.useRef(0)
       const aliveRef = React.useRef(true)
       const editorRef = React.useRef(null)
-      const [section, setSection] = React.useState(() => {
-        const initial = settingsTabRequest === 'oss' ? 'oss' : 'remotes'
-        settingsTabRequest = null
-        return initial
-      })
-
-      React.useEffect(() => {
-        const handler = (event) => {
-          const value = event?.detail?.section
-          if (value === 'oss' || value === 'remotes') setSection(value)
-        }
-        window.addEventListener('dsh-rclone:settings-section', handler)
-        return () => window.removeEventListener('dsh-rclone:settings-section', handler)
-      }, [])
-
       React.useEffect(() => {
         aliveRef.current = true
         return () => {
@@ -2204,23 +2186,8 @@ window.__ModuleLoader__.load({
 
       return h('div', { className: 'rclone-settings' },
         h('style', null, CSS),
-        h('div', { className: 'rclone-settings-tabs', role: 'tablist', 'aria-label': t('settingsTitle') },
-          h('button', {
-            type: 'button',
-            role: 'tab',
-            'aria-selected': section === 'remotes',
-            className: `rclone-settings-tab${section === 'remotes' ? ' selected' : ''}`,
-            onClick: () => setSection('remotes'),
-          }, t('settingsTabRemotes')),
-          h('button', {
-            type: 'button',
-            role: 'tab',
-            'aria-selected': section === 'oss',
-            className: `rclone-settings-tab${section === 'oss' ? ' selected' : ''}`,
-            onClick: () => setSection('oss'),
-          }, tOss !== undefined ? tOss('nav') : 'OSS'),
-        ),
-        section === 'oss' ? ossPane : remotePane,
+        remotePane,
+        ossPane,
       )
     }
 
@@ -2390,12 +2357,7 @@ window.__ModuleLoader__.load({
 .rclone-settings-readonly{font-size:11.5px;color:var(--dsw-alias-label-secondary)}
 .rclone-settings-subhead{margin-top:4px;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--dsw-alias-label-secondary);font-weight:600}
 .rclone-settings-custom-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:6px;align-items:center}
-.rclone-settings-tabs{display:flex;align-items:center;gap:4px;margin:0 0 14px;padding:0 0 10px;border-bottom:.5px solid var(--dsw-alias-border-l2)}
-.rclone-settings-tab{height:30px;padding:0 12px;border:none;border-radius:var(--dsw-radius-md);background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:13px;line-height:20px;cursor:pointer}
-.rclone-settings-tab:hover{background:var(--dsw-alias-interactive-bg-hover)}
-.rclone-settings-tab.selected{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-weight:600}
-.rclone-settings-tab:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
-.rclone-settings-oss{display:flex;flex-direction:column}
+.rclone-settings-oss{display:flex;flex-direction:column;margin-top:4px;padding-top:14px;border-top:.5px solid var(--dsw-alias-border-l2)}
 .rclone-settings-foot{font-size:11px;color:var(--dsw-alias-label-secondary);line-height:1.45}
 .rclone-settings .rclone-primary,.rclone-settings .rclone-secondary{font-size:12px}
 .rclone-settings .rclone-secondary{padding:4px 10px}
@@ -2526,7 +2488,6 @@ window.__ModuleLoader__.load({
       saving: "保存中…",
       save: "保存",
       settingsTitle: "rclone 远程配置",
-      settingsTabRemotes: "远程配置",
       settingsHelp: "直接编辑 rclone 的远程配置；保存会让 Explorer 立刻看到变化。前端只展示非高级选项，留空的项交给 rclone 默认值。",
       configFile: "配置文件",
       executable: "rclone",
@@ -2662,7 +2623,6 @@ window.__ModuleLoader__.load({
       saving: "Saving…",
       save: "Save",
       settingsTitle: "rclone remote configuration",
-      settingsTabRemotes: "Remote config",
       settingsHelp: "Edit rclone remotes directly; saving refreshes the Explorer. Only non-advanced backend options are shown; empty fields keep rclone defaults.",
       configFile: "Config file",
       executable: "rclone",
@@ -3394,10 +3354,7 @@ window.__ModuleLoader__.load({
         const t = ctx.locale.bind(NS)
         const openSettings = createSettingsOpener(ctx)
         const openOssSettings = () => {
-          settingsTabRequest = 'oss'
-          const opened = openSettings()
-          window.dispatchEvent(new CustomEvent('dsh-rclone:settings-section', { detail: { section: 'oss' } }))
-          return opened
+          return openSettings()
         }
         ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
           name: 'sidebar.footer.action',

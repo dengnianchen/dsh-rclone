@@ -40,7 +40,7 @@
 
 ### 插件 → rclone 存储 → 设置
 
-在设置对话框新开一个 **rclone 配置** 标签页：
+在插件面板打开 **rclone 存储** 的 **设置** 页签，远程配置与 OSS 用量上下排在同一页：
 
 - 显示 rclone 配置文件路径、可执行文件、插件数据目录；
 - 列出 rclone 配置里的远程：新建、编辑、删除；
@@ -56,7 +56,7 @@
 
 - **左侧栏底部卡片**：在用户名上方列出所有 OSS 账户的实时配额（剩余 / 总计），带已用比例进度条、悬停详情与设置按钮（不提供手动刷新按钮）；每 30 秒自动刷新，窗口重新获得焦点时也会刷新；
 - **点击账户打开远程**：整行账户（含下方进度条）都是悬停和点击区域，点击会打开主面板，并跳转到对应的 rclone remote 根目录。账户名与 remote 同名时直接匹配；否则按带分隔符的唯一前缀匹配（例如 `knowledge` → `knowledge-group`）；找不到对应 remote 时在卡片内提示；
-- **插件 → rclone 存储 → 设置 →「OSS 用量」子标签**：OSS 用量设置不再单独占用 DSH 设置导航，而是并入 rclone 设置页。可修改聚合端点与刷新间隔（5–3600 秒），保存后 Host 按新地址重新读取，卡片自动跟上；下方预览当前端点返回的账户与合计；卡片右上角的设置按钮会直接打开这个子标签。单个账户失败只影响该行，整体失败时保留上次数据并标记过期；
+- **插件 → rclone 存储 → 设置 →「OSS 用量」区**：OSS 用量设置不再单独占用 DSH 设置导航，与远程配置放在同一页下方，不再分子标签。可修改聚合端点与刷新间隔（5–3600 秒），保存后 Host 按新地址重新读取，卡片自动跟上；下方预览当前端点返回的账户与合计；卡片右上角的设置按钮会直接打开这一页。单个账户失败只影响该行，整体失败时保留上次数据并标记过期；
 - 数据由 Host 读取（上游接口没有 CORS），同源路由为 `GET /dsh-rclone/oss-usage/quota` 与 `GET|POST /dsh-rclone/oss-usage/settings`；原来的 `/api/oss-usage/*` 路径不再注册；
 - 配置放在本插件的 `rclone` 行里：`ossEndpoint`（默认聚合端点）、`ossRefreshMs`（默认 30000）、`ossTimeoutMs`（默认 20000）；
 - 如果 profile 里还装着原来的 `@dyapple/dsh-oss-usage`，请先移除它（否则会出现两份同样的侧栏卡片；本插件的 OSS 设置已并入 rclone 设置页）。
@@ -86,13 +86,13 @@
 ## 安装
 
 ```
-github:dengnianchen/dsh-rclone#v0.1.2
+github:dengnianchen/dsh-rclone#v0.1.3
 ```
 
 或让 Agent：
 
 ```text
-plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.2
+plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.3
 ```
 
 要求：DSH `>=0.4.0-rc.1 <0.5.0-0`，Node ≥ 20，本机有可用的 `rclone`（默认从 PATH 查找 `rclone`）；Mount 需要系统有 FUSE（Linux）或等价的 rclone mount 支持。
@@ -108,7 +108,7 @@ plugin_manager action=install_bundle target=github:dengnianchen/dsh-rclone#v0.1.
 | `timeoutMs` | `60000` | 列举/配额等单次 rclone 命令超时毫秒数，1000–600000 |
 | `transferTimeoutMs` | `600000` | 上传、下载、复制、移动、删除、挂载启动的超时毫秒数，10000–3600000 |
 | `maxOutputBytes` | `33554432` | 单次命令保留的 stdout 上限（字节） |
-| `ossEndpoint` | 内置聚合端点 | OSS 用量端点地址（http/https），也可在「插件 → rclone 存储 → 设置 → OSS 用量」里改 |
+| `ossEndpoint` | 内置聚合端点 | OSS 用量端点地址（http/https），也可在「插件 → rclone 存储 → 设置 → OSS 用量」区里改 |
 | `ossRefreshMs` | `30000` | OSS 用量卡片刷新间隔，5000–3600000 |
 | `ossTimeoutMs` | `20000` | OSS 用量端点读取超时，2000–120000 |
 
@@ -138,6 +138,10 @@ node --check index.js && node --check client.js
 ```
 
 沙箱联调（不要重启主 DSH）：把插件 link 安装到 sandbox profile、登记 bundles 与 `cordis.patch.yml` 行后按 PID 重启宿主；重点回归：主面板左右分栏、上传/下载/新建目录/重命名/复制/移动/删除、真实挂载与卸载、设置页新建/编辑/删除远程、切换会话与重启宿主后侧边栏目录恢复、Agent 的 `rclone_*` 工具。
+
+## 0.1.3
+
+- 设置页合并为一页：移除「远程配置 / OSS 用量」两个子标签，远程配置列表在上、OSS 用量设置在下同页展示；OSS 用量卡片设置按钮直接打开该页。
 
 ## 0.1.2
 
